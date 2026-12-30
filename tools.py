@@ -19,5 +19,5 @@ def perform_search(query: str, max_retries: int = 3) -> str:
         except Exception as e:
             logger.warning(f"Search failed on attempt {attempt + 1}: {e}")
             if attempt == max_retries - 1:
-                # Fallback: Instead of crashing, we return a string telling the LLM the search failed.
-                return f"Error: Could not retrieve real-time data for '{query}'. Rely on general knowledge."
+                # Return nothing so the writer refuses instead of inventing an answer.
+                return ""

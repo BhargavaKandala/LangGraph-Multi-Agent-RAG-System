@@ -16,35 +16,33 @@ Before running this project, you must have the following installed:
 2. **Ollama:** You must have the [Ollama](https://ollama.com/) application installed and actively running in the background to host the local Llama 3 model.
 3. **uv (Recommended):** An ultra-fast Python package installer.
 
-## Setup Instructions
+## Setup
 
-### 1. Pull the Local Model
-Ensure the Ollama application is running, then open your terminal and pull the 8B Llama 3 model:
 ```bash
 ollama pull llama3
 
-2. Configure the Virtual Environment
-Clone this repository and set up an isolated virtual environment using uv:
-
-Bash
 uv venv venv
+.\venv\Scripts\activate          # Windows PowerShell
+# source venv/bin/activate        # macOS / Linux
 
-# Activate the environment (Windows PowerShell)
-.\venv\Scripts\activate
-
-# Activate the environment (macOS/Linux)
-source venv/bin/activate
-3. Install Dependencies
-Install the required LangChain and LangGraph packages:
-
-Bash
 uv pip install -r requirements.txt
-Usage
-Once your environment is activated and Ollama is running in the background, execute the main orchestration script:
-
-Bash
 python main.py
-Note on Hardware
-The system communicates with Ollama locally via http://127.0.0.1:11434. If you encounter NVIDIA CUDA driver errors on your local machine, you can force the ChatOllama instance in agents.py to run on the CPU by setting num_gpu=0.
+```
+
+Change the topic in `main.py`.
+
+## Behaviour worth knowing
+
+- **GPU to CPU fallback:** `llm.py` tries Ollama's default device first. If that run fails, for example with a CUDA error, it retries once on the CPU.
+- **No sources, no article:** if every search attempt fails, the writer says so instead of using the model's own knowledge.
+- **What "RAG" means here:** the context comes from live web search. There is no document store or embedding index.
+
+## Tests
+
+```bash
+python -m unittest
+```
+
+They need no model and no network.
 
 Author: Bhargava Kandala

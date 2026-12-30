@@ -1,6 +1,6 @@
-from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
 from state import AgentState
+from llm import invoke_with_fallback
 from tools import perform_search
 
 def researcher_node(state: AgentState):
@@ -21,12 +21,10 @@ def writer_node(state: AgentState):
     topic = state["topic"]
     
     # Extract the most recent research payload
-    data = state["research_data"][-1] if state["research_data"] else "No data found."
-    
-    # Connect to the local Ollama instance you are setting up
-# Connect to local Ollama, explicitly forcing 0 GPU layers (CPU only) to bypass the CUDA crash
-    llm = ChatOllama(model="llama3", temperature=0.7, num_gpu=0)
-    
+    data = state["research_data"][-1] if state["research_data"] else ""
+    if not data.strip():
+        return {"blog_post": "No sources could be retrieved, so nothing was written."}
+
     prompt = ChatPromptTemplate.from_template(
         """You are a senior technical writer. 
 Write a concise, engaging blog post about "{topic}" 
@@ -37,8 +35,7 @@ based ONLY on the following research data:
 Return just the blog post content in Markdown format."""
     )
     
-    chain = prompt | llm
-    response = chain.invoke({"topic": topic, "data": data})
+    response = invoke_with_fallback(prompt.format_messages(topic=topic, data=data))
     
     print("-> Writing complete.")
     return {"blog_post": response.content}
